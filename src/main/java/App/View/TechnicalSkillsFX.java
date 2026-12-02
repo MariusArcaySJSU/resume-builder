@@ -40,14 +40,8 @@ public class TechnicalSkillsFX extends HBox {
 
         if (technicalSkills == null) return;
 
-        String skillsAppended = "";
-        for (String skill : technicalSkills.skills) {
-            skillsAppended += skill + ", ";
-        }
-        if(!skillsAppended.isBlank()) skillsAppended = skillsAppended.substring(0, skillsAppended.length() - 2);
-
         categoryField.setText(technicalSkills.category);
-        skillsField.setText(skillsAppended);
+        skillsField.setText(FieldText.joinComma(technicalSkills.skills));
         
     }
 
@@ -56,14 +50,6 @@ public class TechnicalSkillsFX extends HBox {
     }
 
     public ArrayList<String> getSkills() {
-        
-        ArrayList<String> result = new ArrayList<>();
-        ArrayList<String> technologiesArray = new ArrayList<>(java.util.Arrays.asList(skillsField.getText().split(",")));
-
-        for (String technology : technologiesArray) {
-            if (!technology.trim().isBlank()) result.add(technology.trim()); // Don't add if it's blank
-        }
-
-        return result;
+        return FieldText.commaList(skillsField.getText());
     }
 }

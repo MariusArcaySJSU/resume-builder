@@ -9,7 +9,7 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.release>11</maven.compiler.release>
+        <maven.compiler.release>24</maven.compiler.release> <!-- JavaFX 26 requires Java 24+ -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Current production version of the official OpenAI Java library -->
         <openai-java.version>4.100.0</openai-java.version>
@@ -58,6 +58,15 @@
                 <version>3.13.0</version>
                 <configuration>
                     <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+            <!-- Run the app with: mvn javafx:run -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>App.Launcher</mainClass>
                 </configuration>
             </plugin>
         </plugins>

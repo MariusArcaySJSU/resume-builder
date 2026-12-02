@@ -2,20 +2,23 @@ package App.Model.Resume;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Locale;
 
+import App.AppPaths;
 import App.Model.LatexCompiler.LatexCompiler;
 import App.Model.Resume.ResumeItems.EducationGroup;
 import App.Model.Resume.ResumeItems.ExperienceGroup;
 import App.Model.Resume.ResumeItems.Header;
 import App.Model.Resume.ResumeItems.ProjectGroup;
 import App.Model.Resume.ResumeItems.ResumeItem;
+import App.Model.Resume.ResumeItems.ResumeItemGroup;
 import App.Model.Resume.ResumeItems.TechnicalSkillsGroup;
 
 public class Resume {
 
-    private final ArrayList<ResumeItem> items = new ArrayList<>();    
+    private final ArrayList<ResumeItem> items = new ArrayList<>();
 
     private final Header header;
     private final EducationGroup educationGroup;
@@ -28,15 +31,14 @@ public class Resume {
     private final String preambleLatex;
 
     public Resume(
-        Header header, 
-        EducationGroup educationGroup, 
-        ExperienceGroup experienceGroup, 
-        ProjectGroup projectGroup, 
-        TechnicalSkillsGroup technicalSkillsGroup) 
+        Header header,
+        EducationGroup educationGroup,
+        ExperienceGroup experienceGroup,
+        ProjectGroup projectGroup,
+        TechnicalSkillsGroup technicalSkillsGroup)
     throws IOException {
-        
-        Path filePath = Path.of(preambleFile);
-        preambleLatex = Files.readString(filePath);
+
+        preambleLatex = Files.readString(AppPaths.resolve(preambleFile));
 
         items.add(header);
         items.add(educationGroup);
@@ -58,7 +60,7 @@ public class Resume {
 
         for (ResumeItem item : items) {
             if (!item.isValid()) {
-                invalid.add(item.getClass().getSimpleName());
+                invalid.add(item instanceof ResumeItemGroup ? ((ResumeItemGroup) item).getGroupName() : "Personal Information");
             }
         }
 
@@ -86,10 +88,10 @@ public class Resume {
             bodyLatex += item.toLatex() + "\n";
         }
 
-        String latex = preambleLatex + "\n\\begin{document}" + bodyLatex + "\\end{document}";
-    
-        latexCompiler.saveLatexFile(getSanitizedCanidateName(), latex);
-        return latexCompiler.compile(getSanitizedCanidateName());
+        String latex = preambleLatex + "\n\\begin{document}\n" + bodyLatex + "\\end{document}\n";
+
+        latexCompiler.saveLatexFile(getSanitizedCandidateName(), latex);
+        return latexCompiler.compile(getSanitizedCandidateName());
 
     }
 
@@ -117,8 +119,19 @@ public class Resume {
         return technicalSkillsGroup;
     }
 
-    public String getSanitizedCanidateName() {
-        return header.name.replace(" ", "_").toLowerCase().trim();
+    public String getSanitizedCandidateName() {
+        return sanitizeFileName(header.name);
+    }
+
+    /** "José O'Brien" -> "jose_o_brien". Only a-z, 0-9 and underscores, so it's safe for file paths and pdflatex. */
+    public static String sanitizeFileName(String name) {
+        String ascii = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        String sanitized = ascii.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+
+        // Names with no latin letters (e.g. 李雷) still need a usable file name
+        if (sanitized.isEmpty() && !name.isBlank()) sanitized = "resume";
+
+        return sanitized;
     }
 
 }

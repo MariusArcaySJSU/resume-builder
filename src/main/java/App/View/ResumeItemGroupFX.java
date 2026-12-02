@@ -12,7 +12,6 @@ import javafx.scene.layout.VBox;
 public abstract class ResumeItemGroupFX<T extends ResumeItem> extends VBox {
 
     protected final VBox itemList;
-    private final ArrayList<Button> removeButtons = new ArrayList<>();
 
     protected ResumeItemGroupFX(String title, String addButtonText, double itemSpacing, Insets itemPadding, double contentSpacing) {
         itemList = new VBox(itemSpacing);
@@ -30,9 +29,9 @@ public abstract class ResumeItemGroupFX<T extends ResumeItem> extends VBox {
 
     public final void clear() {
         itemList.getChildren().clear();
-        removeButtons.clear();
     }
 
+    // Every entry can be removed, so a section can be left empty (it is then left off the resume)
     protected final void addItem(T item) {
         Node itemView = createItemView(item);
         Button removeButton = new Button("Remove");
@@ -42,21 +41,7 @@ public abstract class ResumeItemGroupFX<T extends ResumeItem> extends VBox {
 
         Node entry = createEntry(itemView, removeButton, itemList.getChildren().isEmpty());
         itemList.getChildren().add(entry);
-        removeButtons.add(removeButton);
-        updateRemoveButtons();
-        removeButton.setOnAction(event -> {
-            itemList.getChildren().remove(entry);
-            removeButtons.remove(removeButton);
-            updateRemoveButtons();
-        });
-    }
-
-    private void updateRemoveButtons() {
-        boolean showRemoveButtons = itemList.getChildren().size() > 1;
-        for (Button removeButton : removeButtons) {
-            removeButton.setVisible(showRemoveButtons);
-            removeButton.setManaged(showRemoveButtons);
-        }
+        removeButton.setOnAction(event -> itemList.getChildren().remove(entry));
     }
 
     protected final ArrayList<T> getItems() {

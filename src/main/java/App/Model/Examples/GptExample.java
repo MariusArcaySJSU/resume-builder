@@ -14,7 +14,7 @@ public class GptExample {
         System.out.printf("Send Message: ");
         String message = scnr.nextLine();
 
-        System.out.println("ChatGPT: " + gpt.sendPrompt(message) );
+        System.out.println("ChatGPT: " + gpt.sendPrompt("You are a helpful assistant.", message) );
 
         scnr.close();
 

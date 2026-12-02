@@ -31,7 +31,7 @@ public class Education extends ResumeItem {
             degreesObtainedList += degrees.get(i) + ((i == degrees.size() - 1) ? "" : ", ");
         }
         
-        String dateRange = super.getResumeFormattedDate(startDate) + " -- " + super.getResumeFormattedDate(endDate);
+        String dateRange = getResumeFormattedDateRange(startDate, endDate);
 
         String latex =  
             "\\resumeSubheading\n" + //

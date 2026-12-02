@@ -20,7 +20,7 @@ public class ManifestoExample {
             jobDescription += line + "\n";
         }*/
 
-        Manifesto manifesto = new Manifesto("example_manifesto.json");
+        Manifesto manifesto = new Manifesto("example_student");
         Resume resume = manifesto.generateResume();
         //Resume resume = manifesto.generateTailoredResume(jobDescription);
         //resume.export();
