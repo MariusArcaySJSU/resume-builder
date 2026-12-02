@@ -1,6 +1,5 @@
 .env
 resume/output/*
 target/*
-src/test/*
 resume/manifestos/*
 !resume/manifestos/example_student.json
