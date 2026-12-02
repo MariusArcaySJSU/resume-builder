@@ -37,7 +37,7 @@ public class Project extends ResumeItem {
     @Override
     public String toLatex() {
 
-        String dateRange = super.getResumeFormattedDate(startDate) + " -- " + super.getResumeFormattedDate(endDate);
+        String dateRange = getResumeFormattedDateRange(startDate, endDate);
         
         String technologiesCombined = "";
         for (int i = 0; i < technologies.size(); ++i) {
@@ -45,7 +45,7 @@ public class Project extends ResumeItem {
         }
 
         String latex = 
-            "\\resumeProjectHeading\r\n" + //
+            "\\resumeProjectHeading\n" + //
             indentText(1, "{\\textbf{" + sanitizeLatex(title) + "} $|$ \\emph{" + sanitizeLatex(technologiesCombined) + "}}{" + (displayDate ? sanitizeLatex(dateRange) : "") + "}\n") + //
             indentText(1, "\\resumeItemListStart\n") + //
             indentText(2, descriptionToLatex(description)) + //;
@@ -78,7 +78,7 @@ public class Project extends ResumeItem {
             indentText(1, descriptionJSON) + //
             indentText(1, "\"startDate\": \"" + sanitizeJSON(safeDateToString(startDate)) + "\",\n") + //
             indentText(1, "\"endDate\": \"" + sanitizeJSON(safeDateToString(endDate)) + "\",\n") + //
-            indentText(1, "\"displayDate\": \"" + (displayDate ? "true" : "false") + "\"\n") + //
+            indentText(1, "\"displayDate\": " + displayDate + "\n") + //
             "}";
 
         return JSON;

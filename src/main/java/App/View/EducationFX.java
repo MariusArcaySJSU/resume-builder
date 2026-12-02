@@ -23,8 +23,11 @@ public class EducationFX extends VBox {
 
     public EducationFX(Education education) {
         this();
-        clearDegrees();
-        fill(education);
+        if (education != null) {
+            clearDegrees();
+            fill(education);
+            if (degrees.getChildren().isEmpty()) addDegree();
+        }
     }
 
     public EducationFX() {

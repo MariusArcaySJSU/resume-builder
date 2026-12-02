@@ -32,7 +32,7 @@ public class Experience extends ResumeItem {
     @Override
     public String toLatex() {
 
-        String dateRange = super.getResumeFormattedDate(startDate) + " -- " + super.getResumeFormattedDate(endDate);
+        String dateRange = getResumeFormattedDateRange(startDate, endDate);
 
 
         String latex = 

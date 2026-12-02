@@ -1,6 +1,7 @@
 package App;
 
 import App.Controller.Controller;
+import App.Model.ChatGptService.ChatGptService;
 import App.View.GenerateTabFX;
 import App.View.ManifestoTabFX;
 import App.View.ToolBarFX;
@@ -14,8 +15,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 public class AppFX extends Application {
 
     private ToolBarFX toolBar;
@@ -23,9 +22,6 @@ public class AppFX extends Application {
     private Controller controller;
 
     private ScrollPane manifestoScrollPane;
-    private ScrollPane generateScrollPane;
-
-    final private Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -40,14 +36,17 @@ public class AppFX extends Application {
 
         // Creates toolBar
         manifestoScrollPane = createTab(tabPane, manifestoTab, "Manifesto");
-        generateScrollPane = createTab(tabPane, generateTab, "Generate");
+        createTab(tabPane, generateTab, "Generate");
         Runnable showGenerateTab = () -> tabPane.getSelectionModel().select(1);
         Runnable showManifestoTab = () -> tabPane.getSelectionModel().select(0);
         manifestoTab.setOnContinue(showGenerateTab);
         generateTab.setOnReturn(showManifestoTab);
         toolBar = new ToolBarFX(manifestoScrollPane, showGenerateTab);
 
-        if (!isApiKeySet()) toolBar.setApiKeyPrompt();
+        if (ChatGptService.getApiKey() == null) {
+            System.out.println("No API key found, prompting user for one");
+            toolBar.setApiKeyPrompt();
+        }
 
         BorderPane root = new BorderPane();
         root.getStyleClass().add("app-root");
@@ -57,24 +56,18 @@ public class AppFX extends Application {
         String stylesheet = getClass().getResource("/app.css").toExternalForm();
         scene.getStylesheets().add(stylesheet);
 
-
-
         // Creates controller that handles interactions
-        controller = new Controller(root, toolBar, generateTab, manifestoScrollPane);
+        controller = new Controller(toolBar, generateTab, getHostServices());
+
+        // Ask about unsaved changes before closing the window
+        stage.setOnCloseRequest(event -> {
+            if (!toolBar.confirmDiscardChanges()) event.consume();
+        });
 
         stage.setTitle("Resume Builder");
         stage.setScene(scene);
         stage.show();
 
-    }
-
-    private Boolean isApiKeySet() {
-        if (dotenv.get("OPENAI_API_KEY") == null) {
-            System.out.println("Error fetching api key, will prompt user for one");
-            return false;
-        } else {
-            return true;
-        }
     }
 
     private ScrollPane createTab(TabPane tabPane, VBox tabBox, String title) {

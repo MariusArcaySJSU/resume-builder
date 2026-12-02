@@ -110,7 +110,9 @@ public class ResumeParser {
             String title = projectNode.path("title").asText();
             String startDate = projectNode.path("startDate").asText();
             String endDate = projectNode.path("endDate").asText();
-            Boolean displayDate = projectNode.path("display_date").asBoolean();
+            // "display_date" is the old key name; a missing value defaults to showing the date
+            JsonNode displayDateNode = projectNode.has("displayDate") ? projectNode.path("displayDate") : projectNode.path("display_date");
+            boolean displayDate = displayDateNode.isMissingNode() || displayDateNode.asBoolean();
 
             ArrayList<String> technologies = parseList(projectNode.path("technologies"));
             ArrayList<String> description = parseList(projectNode.path("description"));
@@ -153,7 +155,7 @@ public class ResumeParser {
 
     private LocalDate stringToDate(String date) {
 
-        if (date == null || date.equals("null")) return null;
+        if (date == null || date.isBlank() || date.equals("null")) return null;
 
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");

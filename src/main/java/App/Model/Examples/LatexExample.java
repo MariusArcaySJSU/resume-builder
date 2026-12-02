@@ -8,8 +8,8 @@ public class LatexExample {
 
         LatexCompiler latexCompiler = new LatexCompiler();
 
-        String outputFile = latexCompiler.compile("marius_resume.tex");
-        System.out.println("Latex Succesfully Compiled: " + outputFile);
+        String outputFile = latexCompiler.compile("marius_arcay");
+        System.out.println("Latex Successfully Compiled: " + outputFile);
 
     }
 

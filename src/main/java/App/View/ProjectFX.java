@@ -32,11 +32,11 @@ public class ProjectFX extends VBox {
         titleField = new TextField();
         titleField.setPromptText("Resume Builder");
 
-        Label technologiesLabel = new Label("Technologies used (comma seperated):");
+        Label technologiesLabel = new Label("Technologies used (comma separated):");
         technologiesField = new TextField();
         technologiesField.setPromptText("Java, VSCode, Maven...");
 
-        Label descriptionLabel = new Label("Description:");
+        Label descriptionLabel = new Label("Description (one bullet point per line):");
         descriptionArea = new TextArea();
         descriptionArea.setWrapText(true);
         descriptionArea.setPrefRowCount(8);
@@ -74,21 +74,8 @@ public class ProjectFX extends VBox {
 
         titleField.setText(project.title);
 
-        String technologiesAppended = "";
-        for (String technology : project.technologies) {
-            technologiesAppended += technology + ", ";
-        }
-        if(!technologiesAppended.isBlank()) technologiesAppended = technologiesAppended.substring(0, technologiesAppended.length() - 2);
-        
-        technologiesField.setText(technologiesAppended);
-
-        String descriptionAppended = "";
-        for (String bulletPoint : project.description) {
-            descriptionAppended += bulletPoint + ", ";
-        }
-        if(!descriptionAppended.isBlank()) descriptionAppended = descriptionAppended.substring(0, descriptionAppended.length() - 2);
-        
-        descriptionArea.setText(descriptionAppended);
+        technologiesField.setText(FieldText.joinComma(project.technologies));
+        descriptionArea.setText(FieldText.joinLines(project.description));
 
         startDatePicker.setValue(project.startDate);
         endDatePicker.setValue(project.endDate);
@@ -97,9 +84,7 @@ public class ProjectFX extends VBox {
     }
 
     public Project getProject() {
-        ArrayList<String> description = new ArrayList<>();
-        description.add(getDescription());
-        return new Project(getTitle(), getTechnologies(), description, getStartDate(), getEndDate(), getDisplayDate());
+        return new Project(getTitle(), getTechnologies(), getDescription(), getStartDate(), getEndDate(), getDisplayDate());
 
     }
 
@@ -108,19 +93,11 @@ public class ProjectFX extends VBox {
     }
 
     public ArrayList<String> getTechnologies() {
-        
-        ArrayList<String> result = new ArrayList<>();
-        ArrayList<String> technologiesArray = new ArrayList<>(java.util.Arrays.asList(technologiesField.getText().split(",")));
-
-        for (String technology : technologiesArray) {
-            result.add(technology.trim());
-        }
-
-        return result;
+        return FieldText.commaList(technologiesField.getText());
     }
 
-    public String getDescription() {
-        return descriptionArea.getText();
+    public ArrayList<String> getDescription() {
+        return FieldText.lines(descriptionArea.getText());
     }
 
     public LocalDate getStartDate() {

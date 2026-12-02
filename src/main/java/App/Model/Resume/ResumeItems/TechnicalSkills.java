@@ -25,7 +25,8 @@ public class TechnicalSkills extends ResumeItem {
             skillsCombined += skills.get(i) + ((i == skills.size() - 1) ? "" : ", ");
         }
 
-        return "\\textbf{" + sanitizeLatex(category) + "}{: " + sanitizeLatex(skillsCombined) + "}\\\\\n";
+        // Line breaks between categories are added by ResumeItemGroup
+        return "\\textbf{" + sanitizeLatex(category) + "}{: " + sanitizeLatex(skillsCombined) + "}";
     }
 
     @Override

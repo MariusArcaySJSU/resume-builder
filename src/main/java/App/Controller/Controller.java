@@ -1,159 +1,121 @@
 package App.Controller;
 
-import java.awt.Desktop;
-import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.concurrent.Callable;
 
 import App.Model.Manifesto.Manifesto;
 import App.Model.Resume.Resume;
 import App.View.GenerateTabFX;
-import App.View.ManifestoTabFX;
 import App.View.ToolBarFX;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.StackPane;
+import javafx.application.HostServices;
+import javafx.concurrent.Task;
 
 public class Controller {
 
-    private final BorderPane root;
-    private ToolBarFX toolBar;
-    private GenerateTabFX generateTab;
+    private final ToolBarFX toolBar;
+    private final GenerateTabFX generateTab;
+    private final HostServices hostServices;
 
-    private ScrollPane manifestoScrollPane;
-
-    public Controller(BorderPane root, ToolBarFX toolBar, GenerateTabFX generateTab, ScrollPane manifestoScrollPane) {
-        this.root = root;
+    public Controller(ToolBarFX toolBar, GenerateTabFX generateTab, HostServices hostServices) {
         this.toolBar = toolBar;
         this.generateTab = generateTab;
-        this.manifestoScrollPane = manifestoScrollPane;
+        this.hostServices = hostServices;
 
-        generateTab.setOnGenerateRawResume( event -> {
-                try {
-                    generateRawResume(
-                        getCurrentManifestoTab().generateManifesto(),
-                        generateTab.getOpenWhenDone()
-                    ); 
-                } catch (Exception e) {
-                    System.out.println("Error generating raw resume:" + e.getMessage());
-                    e.printStackTrace();
-                }
-            }
-        );
-
-        generateTab.setOnGenerateTailoredResume( event -> {
-                try {
-                    generateTailoredResume(
-                        getCurrentManifestoTab().generateManifesto(),
-                        generateTab.getJobDescription(), 
-                        generateTab.getOpenWhenDone()
-                    ); 
-                } catch (Exception e) {
-                    System.out.println("Error tailoring resume: " + e.getMessage());
-                    ToolBarFX.createAlert("Error tailoring resume", e.getMessage());
-                    e.printStackTrace();
-                }
-            }
-        );
-    
+        generateTab.setOnGenerateRawResume(event -> generateRawResume());
+        generateTab.setOnGenerateTailoredResume(event -> generateTailoredResume());
     }
 
-    private ManifestoTabFX getCurrentManifestoTab() {
-        StackPane content = (StackPane) manifestoScrollPane.getContent();
-        return (ManifestoTabFX) content.getChildren().get(0);
-    }
+    public void generateRawResume() {
 
-    public void generateTailoredResume(Manifesto manifesto, String jobDescription, Boolean openWhenDone) {
-
-        String pdfOutput;
+        Resume resume;
 
         try {
-
-            Resume resume = manifesto.generateResume(); // Generate just manifesto so you can check validity before sending to chatgpt
-
-            if (!resume.isValid()) {
-                ToolBarFX.createAlert("Manifesto incomplete!", "Please continue filling out the manifesto before generating");
-                return;
-            }
-
-            try {
-                resume = manifesto.generateTailoredResume(jobDescription);
-                pdfOutput = resume.compile();
-
-                if (openWhenDone) {
-                    Path absolutePdfPath = Path.of(pdfOutput).toAbsolutePath();
-                    openPdfInBrowser(absolutePdfPath);   
-                }
-
-            } catch (Exception e) {
-                System.out.println("Error tailoring resume: " + e.getMessage());
-                ToolBarFX.createAlert("Error tailoring resume", e.getMessage());
-                e.printStackTrace();
-            }
-
-
+            resume = toolBar.getCurrentManifestoTab().generateManifesto().generateResume();
         } catch (Exception e) {
-            System.out.println("Error compiling resume: " + e.getMessage() + ".pdf");
-            e.printStackTrace();
+            showError("Error reading manifesto", e);
             return;
         }
 
+        if (!checkValid(resume)) return;
+
+        toolBar.saveManifesto(false);
+        runInBackground("Compiling resume...", resume::compile);
+
     }
 
-    public void generateRawResume(Manifesto manifesto, Boolean openWhenDone) {
+    public void generateTailoredResume() {
 
-        String pdfOutput;
+        Manifesto manifesto;
 
         try {
-
-            Resume resume = manifesto.generateResume();
-
-            if (!resume.isValid()) {
-
-                ArrayList<String> invalidItems = resume.getInvalid();
-                String invalidItemsList = "\n";
-                for (String item : invalidItems) {
-                    invalidItemsList += item + "\n";
-                }
-
-                if (!invalidItemsList.isBlank()) invalidItemsList = invalidItemsList.substring(0, invalidItemsList.length() - 1);
-
-                ToolBarFX.createAlert("Manifesto incomplete!", "Please continue filling out the following before generating:\n" + invalidItemsList);
-                return;
-            }
-
-            toolBar.saveManifesto();
-            pdfOutput = resume.compile();
-
-
+            manifesto = toolBar.getCurrentManifestoTab().generateManifesto();
+            // Check the manifesto is complete before spending a ChatGPT request on it
+            if (!checkValid(manifesto.generateResume())) return;
         } catch (Exception e) {
-            System.out.println("Error compiling resume: " + e.getMessage() + ".pdf");
-            e.printStackTrace();
+            showError("Error reading manifesto", e);
             return;
         }
 
-        if (openWhenDone) {
-            Path absolutePdfPath = Path.of(pdfOutput).toAbsolutePath();
-            openPdfInBrowser(absolutePdfPath);   
-        }
-        
+        String jobDescription = generateTab.getJobDescription();
+
+        runInBackground("Tailoring resume with ChatGPT...", () -> {
+            Resume resume = manifesto.generateTailoredResume(jobDescription);
+
+            if (!resume.isValid()) {
+                throw new Exception("ChatGPT's tailored resume is missing required fields in:\n"
+                    + String.join("\n", resume.getInvalid()) + "\n\nTry generating again.");
+            }
+
+            return resume.compile();
+        });
+
     }
 
-    private void openPdfInBrowser(Path absolutePdfPath) {
+    private boolean checkValid(Resume resume) {
 
-        URI pdfURI = absolutePdfPath.toUri();
+        if (resume.isValid()) return true;
 
-        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-            try {
-                Desktop.getDesktop().browse(pdfURI);
-            } catch (IOException e) {
-                e.printStackTrace();
+        ToolBarFX.createAlert("Manifesto incomplete!",
+            "Please continue filling out the following before generating:\n" + String.join("\n", resume.getInvalid()));
+        return false;
+
+    }
+
+    // Runs the job (which returns the PDF path) off the UI thread so the window stays responsive
+    private void runInBackground(String status, Callable<String> job) {
+
+        boolean openWhenDone = generateTab.getOpenWhenDone();
+
+        Task<String> task = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return job.call();
             }
-        } else {
-            System.out.println("Cannot pull up output pdf: Desktop browsing is not supported on this system.");
-        }
+        };
 
+        task.setOnSucceeded(event -> {
+            String pdfPath = task.getValue();
+            generateTab.setBusy(false, "Saved to " + pdfPath);
+            if (openWhenDone) hostServices.showDocument(Path.of(pdfPath).toUri().toString());
+        });
+
+        task.setOnFailed(event -> {
+            generateTab.setBusy(false, null);
+            showError("Error generating resume", task.getException());
+        });
+
+        generateTab.setBusy(true, status);
+
+        Thread thread = new Thread(task, "resume-generator");
+        thread.setDaemon(true);
+        thread.start();
+
+    }
+
+    private static void showError(String header, Throwable e) {
+        e.printStackTrace();
+        String message = (e.getMessage() == null) ? e.getClass().getSimpleName() : e.getMessage();
+        ToolBarFX.createAlert(header, message);
     }
 
 }

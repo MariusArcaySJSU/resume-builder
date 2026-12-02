@@ -42,7 +42,7 @@ public class ExperienceFX extends VBox {
         locationField = new TextField();
         locationField.setPromptText("Cupertino, CA");
 
-        Label descriptionLabel = new Label("Description:");
+        Label descriptionLabel = new Label("Description (one bullet point per line):");
         descriptionArea = new TextArea();
         descriptionArea.setWrapText(true);
         descriptionArea.setPrefRowCount(8);
@@ -82,23 +82,16 @@ public class ExperienceFX extends VBox {
         employerField.setText(experience.employer);
         locationField.setText(experience.location);
 
-        String descriptionAppended = "";
-        for (String bulletPoint : experience.description) {
-            descriptionAppended += bulletPoint + ", ";
-        }
-        if(!descriptionAppended.isBlank()) descriptionAppended = descriptionAppended.substring(0, descriptionAppended.length() - 2);
-        
-        descriptionArea.setText(descriptionAppended);
+        descriptionArea.setText(FieldText.joinLines(experience.description));
 
         startDatePicker.setValue(experience.startDate);
         endDatePicker.setValue(experience.endDate);
+        currentlyEmployed.setSelected(experience.startDate != null && experience.endDate == null);
 
     }
 
     public Experience getExperience() {
-        ArrayList<String> description = new ArrayList<>();
-        description.add(getDescription());
-        return new Experience(getRole(), getEmployer(), description, getLocation(), getStartDate(), getEndDate());
+        return new Experience(getRole(), getEmployer(), getDescription(), getLocation(), getStartDate(), getEndDate());
     }
 
     public String getRole() {
@@ -109,8 +102,8 @@ public class ExperienceFX extends VBox {
         return employerField.getText();
     }
 
-    public String getDescription() {
-        return descriptionArea.getText();
+    public ArrayList<String> getDescription() {
+        return FieldText.lines(descriptionArea.getText());
     }
 
     public String getLocation() {
@@ -122,6 +115,6 @@ public class ExperienceFX extends VBox {
     }
 
     public LocalDate getEndDate() {
-        return endDatePicker.getValue();
+        return currentlyEmployed.isSelected() ? null : endDatePicker.getValue(); // null prints as "Present"
     }
 }

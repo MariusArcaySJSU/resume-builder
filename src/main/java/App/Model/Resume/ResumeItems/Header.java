@@ -26,13 +26,13 @@ public class Header extends ResumeItem {
 
         String linksLatex = "";
         for (Link link : links) {
-            linksLatex += "$|$ \\href{" + sanitizeLatex(link.url) + "}{\\underline{" + sanitizeLatex(link.label) + "}} \n";
+            linksLatex += "$|$ \\href{" + sanitizeUrl(link.url) + "}{\\underline{" + sanitizeLatex(link.label) + "}} \n";
         }
 
         String latex = 
             "\\begin{center}\n" + //
             indentText(1, "\\textbf{\\Huge \\scshape " + sanitizeLatex(name) + "} \\\\ \\vspace{1pt}\n") + //
-            indentText(1, "\\small " + sanitizeLatex(phone) + " $|$ \\href{mailto:" + sanitizeLatex(email) + "}{\\underline{" + sanitizeLatex(email) + "}}\n") + //
+            indentText(1, "\\small " + sanitizeLatex(phone) + " $|$ \\href{mailto:" + sanitizeUrl(email) + "}{\\underline{" + sanitizeLatex(email) + "}}\n") + //
             indentText(1, linksLatex) + //
             "\\end{center}";
 
