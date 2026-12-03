@@ -110,7 +110,7 @@ public class ResumeParser {
             String title = projectNode.path("title").asText();
             String startDate = projectNode.path("startDate").asText();
             String endDate = projectNode.path("endDate").asText();
-            Boolean displayDate = projectNode.path("display_date").asBoolean();
+            Boolean displayDate = projectNode.path("displayDate").asBoolean();
 
             ArrayList<String> technologies = parseList(projectNode.path("technologies"));
             ArrayList<String> description = parseList(projectNode.path("description"));

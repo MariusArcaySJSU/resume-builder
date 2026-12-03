@@ -147,14 +147,14 @@
             "displayDate": "false"
         },
         {
-            "title": "GitViz: CLI Repository Dependency & Churn Analyzer",
+            "title": "GitViz: CLI Repository Dependency",
             "technologies": ["Python", "GitPython", "NetworkX", "Graphviz", "Rich"],
             "description": [
                 "Created a command-line developer utility that parses local Git commit histories to identify tightly coupled files and high-churn technical debt hotspots, Constructed co-change co-occurrence graphs using NetworkX to detect architectural boundaries and hidden cross-module dependencies, Generated color-coded Graphviz dependency diagrams and Rich terminal tables ranking files by cyclomatic complexity vs. commit frequency, Added author bus-factor analysis highlighting critical directories maintained solely by a single contributor"
             ],
             "startDate": "2022-09-01",
-            "endDate": "null",
-            "displayDate": "false"
+            "endDate": "2022-09-01",
+            "displayDate": "true"
         }
     
     ],
