@@ -9,7 +9,7 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.release>11</maven.compiler.release>
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Current production version of the official OpenAI Java library -->
         <openai-java.version>4.100.0</openai-java.version>
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>26</version>
+            <version>21.0.13.1</version>
         </dependency>
         <!-- JSON reader -->
         <dependency>
