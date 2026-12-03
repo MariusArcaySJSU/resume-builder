@@ -4,7 +4,7 @@ A JavaFX app for entering your resume details once and generating a LaTeX/PDF re
 
 ## Requirements
 
-- JDK 24 or newer (JavaFX 26 will not run on JDK 17 or 21)
+- JDK 17 or newer
 - Maven 3.9 or newer
 - LaTeX for PDF output
   - Windows uses the bundled TinyTeX in `tools/`
