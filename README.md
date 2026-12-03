@@ -25,7 +25,7 @@ Always run from the project root, since file paths are relative to it.
 
 ## API key
 
-Create a `.env` file in the project root containing `OPENAI_API_KEY=your-key`, or enter the key when the app asks (also under Edit > Edit API Key). Click Cancel to skip it and use raw resumes only.
+Create a `.env` file in the project root containing `OPENAI_API_KEY=your-key`, or enter the key when the app asks (also under Edit > Edit API Key). The grader will be provided with a .env file
 
 ## Output
 
