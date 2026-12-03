@@ -1,15 +1,18 @@
 package App.View;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Optional;
 
 import App.Model.Manifesto.Manifesto;
+import io.github.cdimascio.dotenv.Dotenv;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -18,9 +21,6 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToolBar;
 import javafx.scene.layout.StackPane;
-import javafx.geometry.Pos;
-
-import io.github.cdimascio.dotenv.Dotenv;
 
 public class ToolBarFX extends ToolBar {
 
@@ -84,6 +84,8 @@ public class ToolBarFX extends ToolBar {
         dialog.setTitle("API Configuration");
         dialog.setHeaderText("Enter ChatGPT API Key. You can find your API key at https://platform.openai.com/account/api-keys");
         dialog.setContentText("API Key:");
+        dialog.getDialogPane().getButtonTypes().remove(ButtonType.CANCEL);
+
 
         // Show the dialog and wait for the user's response
         Optional<String> result = dialog.showAndWait();
